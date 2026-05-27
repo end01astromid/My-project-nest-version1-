@@ -1,15 +1,15 @@
-import { Injectable,ConflictException, UnauthorizedException } from "@nestjs/common";
+import { Injectable,ConflictException, UnauthorizedException, BadRequestException } from "@nestjs/common";
 import { Model } from "mongoose";
 import { User } from "../users/user.schema";
 import * as bcrypt from 'bcrypt'
-import { RegisterDto,LoginDto } from "./dto";
+import { RegisterDto,LoginDto, UpdateProfileDto } from "./dto";
 import { InjectModel } from "@nestjs/mongoose";
 import { JwtService } from "@nestjs/jwt";
 import { access } from "fs";
 
 @Injectable()
 export class AuthService {
-    constructor(@InjectModel(User.name) private userModel :Model<User>){}
+    constructor(@InjectModel(User.name) private userModel :Model<User>, @InjectModel(User.name) private Usermodel: Model<User>, private JwtService: JwtService){}
 
     async register(dto: RegisterDto){
         const {email, password} = dto
@@ -34,14 +34,7 @@ export class AuthService {
         }
     }
     
-}
-
-
-
-
-@Injectable()
-export class LoginService {
-    constructor(@InjectModel(User.name)private Usermodel: Model<User>, private JwtService: JwtService) {}
+    
     async login(dto:LoginDto ){
         const {email,password} = dto
         const chekUser = await this.Usermodel.findOne({email})
@@ -61,4 +54,40 @@ export class LoginService {
         access_token: await this.JwtService.signAsync(payload),
     }
   }
+
+
+
+
+  async updateProfile(userId:string, dto: UpdateProfileDto){
+    const updateData: any = {}
+
+    if(dto.email) {
+        const existingUser = await this.Usermodel.findOne({
+            email: dto.email
+        })
+    }
+    else {
+        throw new BadRequestException('Email уже занят');
+    }
+
+    updateData.email = dto.email;
+  
+    if(dto.password) {
+        const hashedPassword = await bcrypt.hash(dto.password, 10)
+        updateData.password = hashedPassword
+    }
+
+    return this.Usermodel.findByIdAndUpdate(
+        userId,
+        updateData,
+        {new: true},
+    )
+
 }
+
+}
+
+
+
+
+

@@ -1,4 +1,4 @@
-import { IsEmail, IsString,MinLength} from 'class-validator'
+import { IsEmail, IsString,MinLength, IsOptional} from 'class-validator'
 
 export class RegisterDto {
     @IsEmail()
@@ -15,4 +15,15 @@ export class LoginDto {
 
     @MinLength(6, { message: 'Пароль должен содержать минимум 6 символов' })
     password!: string
+}
+
+export class UpdateProfileDto {
+    @IsOptional()
+    @IsEmail()
+    email?: string
+
+    @IsOptional()
+    @MinLength(6)
+    password?: string
+
 }

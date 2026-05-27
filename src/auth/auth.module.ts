@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { AuthService,LoginService } from './auth.service';
-import { AuthController,LoginController, ProfileController } from './auth.controller';
+import { AuthService} from './auth.service';
+import { AuthController, ProfileController } from './auth.controller';
 import { User, UserSchema } from '../users/user.schema';
 import {JwtModule} from '@nestjs/jwt'
 import { JwtStrategy } from './jwt.strategy';
@@ -15,8 +15,8 @@ import { JwtStrategy } from './jwt.strategy';
       signOptions: {expiresIn: '60m'}
     })
   ],
-  controllers: [AuthController,LoginController, ProfileController ],
-  providers: [AuthService,LoginService, JwtStrategy],
+  controllers: [AuthController, ProfileController ],
+  providers: [AuthService, JwtStrategy],
 })
 
 export class AuthModule {}
